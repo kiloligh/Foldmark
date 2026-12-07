@@ -39,6 +39,14 @@ namespace Foldmark {
     FileSystemWatcher watcher;
     static readonly HashSet<string> extensions=new HashSet<string>(new[]{".md",".markdown",".mdown",".mkd"},StringComparer.OrdinalIgnoreCase);
     static bool IsMd(string p) { return !String.IsNullOrEmpty(p) && extensions.Contains(Path.GetExtension(p)); }
+    static bool IsPdf(string path) { return String.Equals(Path.GetExtension(path),".pdf",StringComparison.OrdinalIgnoreCase); }
+    static bool IsText(string path) { return IsMd(path)||String.Equals(Path.GetExtension(path),".txt",StringComparison.OrdinalIgnoreCase); }
+    static bool IsDocument(string path) { return IsText(path)||IsPdf(path); }
+    const string OpenFilter="支持的文稿|*.md;*.markdown;*.mdown;*.mkd;*.txt;*.pdf|Markdown|*.md;*.markdown;*.mdown;*.mkd|纯文本|*.txt|PDF|*.pdf";
+    string pdfUrl;
+    static string PdfRevision(string path) {
+      var info=new FileInfo(path);return info.Length+"-"+info.LastWriteTimeUtc.Ticks;
+    }
     static string Str(Dictionary<string,object> obj,string k,string d="") {object v; return obj.TryGetValue(k,out v)&&v!=null? v.ToString():d;}
     public Reader(string input) {
       initial=input;
@@ -84,9 +92,16 @@ namespace Foldmark {
         core.NavigationStarting+=(s,e)=>{ if(e.Uri!="https://foldmark.local/index.html")e.Cancel=true; };
         core.NewWindowRequested+=(s,e)=>{ e.Handled=true; };
         core.PermissionRequested+=(s,e)=>{ e.State=CoreWebView2PermissionState.Deny; };
+        core.AddWebResourceRequestedFilter("https://pdf.foldmark.local/*",CoreWebView2WebResourceContext.All);
         core.AddWebResourceRequestedFilter("https://media.foldmark.local/*",CoreWebView2WebResourceContext.All);
         core.WebResourceRequested+=(s,e)=>{
           try {
+            if(new Uri(e.Request.Uri).Host=="pdf.foldmark.local") {
+              if(!IsPdf(active)||e.Request.Uri!=pdfUrl)throw new IOException();
+              var stream=new FileStream(active,FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete);
+              e.Response=env.CreateWebResourceResponse(stream,200,"OK","Content-Type: application/pdf\r\nContent-Length: "+stream.Length+"\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff");
+              return;
+            }
             string rel=System.Web.HttpUtility.ParseQueryString(new Uri(e.Request.Uri).Query)["path"];
             string file=RelativeFile(active==null?root:Path.GetDirectoryName(active),rel);
             var types=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase){{".png","image/png"},{".jpg","image/jpeg"},{".jpeg","image/jpeg"},{".gif","image/gif"},{".webp","image/webp"},{".bmp","image/bmp"},{".svg","image/svg+xml"},{".avif","image/avif"}};
@@ -118,7 +133,7 @@ namespace Foldmark {
       while(dirs.Count>0 && files.Count<5000) {
         string dir=dirs.Pop();
         try {
-          foreach(var f in Directory.EnumerateFiles(dir).Where(IsMd)) {
+          foreach(var f in Directory.EnumerateFiles(dir).Where(IsDocument)) {
             if((File.GetAttributes(f)&(FileAttributes.Hidden|FileAttributes.ReparsePoint))!=0)continue;
             files.Add(f.Substring(root.TrimEnd('\\').Length+1).Replace('\\','/')); if(files.Count>=5000)break;
           }
@@ -178,8 +193,18 @@ namespace Foldmark {
       watcher.EnableRaisingEvents=true;
     }
     object OpenDoc(string p) {
-      if(!IsMd(p))throw new IOException("请选择 Markdown 文档（.md 或 .markdown）。");
+      if(!IsDocument(p))throw new IOException("请选择 Markdown、TXT 或 PDF 文稿。");
       p=Path.GetFullPath(p);
+      if(IsPdf(p)) {
+        using(var stream=File.Open(p,FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete)) {
+          byte[] prefix=new byte[1024];int size=stream.Read(prefix,0,prefix.Length);
+          if(!Encoding.ASCII.GetString(prefix,0,size).Contains("%PDF-"))throw new IOException("此文件缺少 PDF 文件头，请检查原文件。");
+        }
+        string stamp=PdfRevision(p);
+        AdoptDirectory(p);active=p;revision=stamp;pdfUrl="https://pdf.foldmark.local/"+Guid.NewGuid().ToString("N")+"/document.pdf";
+        Persist();WatchDocument();
+        return new {path=p,name=Path.GetFileName(p),text="",revision=revision,encoding="PDF",pdfUrl=pdfUrl};
+      }
       if(new FileInfo(p).Length>16*1024*1024)throw new IOException("此文档超过 16 MB，暂时无法编辑。");
       byte[] bytes=File.ReadAllBytes(p); Encoding enc=new UTF8Encoding(false,true);int skip=0; string label="UTF-8";
       if(bytes.Take(3).SequenceEqual(new byte[]{239,187,191})){enc=new UTF8Encoding(true,true);skip=3;label="UTF-8 BOM";}
@@ -192,11 +217,12 @@ namespace Foldmark {
     }
     object Blank() { active=null;revision="";encoding=new UTF8Encoding(false,true);encodingLabel="UTF-8";newline="\n";WatchDocument();Persist();return new {path="",name="未命名.md",text="",revision="",encoding=encodingLabel}; }
     object SaveDoc(string text,bool saveAs) {
+      if(IsPdf(active))throw new IOException("PDF 以只读方式打开。");
       string path=active;
-      if(saveAs||path==null)using(var dlg=new SaveFileDialog{Filter="Markdown 文档|*.md;*.markdown;*.mdown;*.mkd",DefaultExt="md",FileName=active==null?"未命名.md":Path.GetFileName(active),InitialDirectory=active==null?root:Path.GetDirectoryName(active)}) {
+      if(saveAs||path==null)using(var dlg=new SaveFileDialog{Filter="Markdown 文档|*.md;*.markdown;*.mdown;*.mkd|纯文本|*.txt",FilterIndex=active!=null&&!IsMd(active)?2:1,DefaultExt="md",FileName=active==null?"未命名.md":Path.GetFileName(active),InitialDirectory=active==null?root:Path.GetDirectoryName(active)}) {
         if(dlg.ShowDialog(this)!=DialogResult.OK)return null;path=dlg.FileName;
       }
-      if(!IsMd(path))throw new IOException("请使用 .md 或 .markdown 扩展名保存。");
+      if(!IsText(path))throw new IOException("请选择 Markdown 或 TXT 文件名保存。");
       byte[] bytes=encoding.GetPreamble().Concat(encoding.GetBytes(text.Replace("\n",newline))).ToArray();
       if(bytes.LongLength>16*1024*1024)throw new IOException("此文稿已超过 16 MB。");
       string lockPath=path+".foldmark.lock";
@@ -231,7 +257,7 @@ namespace Foldmark {
             string last=initial ?? Str(prefs,"last");
             bool reopenBlank=initial==null && prefs.ContainsKey("last") && String.IsNullOrEmpty(last);
             if(reopenBlank)last=null;
-            else if(!File.Exists(last)||!IsMd(last))last=Directory.EnumerateFiles(root).Where(IsMd).OrderBy(p=>Path.GetFileName(p)=="山径观察手记.md"?0:1).FirstOrDefault();
+            else if(!File.Exists(last)||!IsDocument(last))last=Directory.EnumerateFiles(root).Where(IsDocument).OrderBy(p=>Path.GetFileName(p)=="山径观察手记.md"?0:1).FirstOrDefault();
             object doc;string openError="";
             try {doc=last==null?Blank():OpenDoc(last);}
             catch(IOException ex){openError=ex.Message;doc=Blank();}
@@ -239,7 +265,7 @@ namespace Foldmark {
             ready=true;
             string errorLog=Path.Combine(data,"update-error.txt"),updateError="";
             if(File.Exists(errorLog)){updateError=File.ReadAllText(errorLog);File.Delete(errorLog);}
-            val=new {workspace=Workspace(),doc=doc,openRequested=openError==""&&!String.IsNullOrEmpty(initial)&&File.Exists(initial)&&IsMd(initial),openError=openError,repo=Str(prefs,"repo"),version="1.2.0",home=home,updateError=updateError};break;
+            val=new {workspace=Workspace(),doc=doc,openRequested=openError==""&&!String.IsNullOrEmpty(initial)&&File.Exists(initial)&&IsDocument(initial),openError=openError,repo=Str(prefs,"repo"),version="1.3.0",home=home,updateError=updateError};break;
           case "folder":
             using(var dlg=new FolderBrowserDialog {Description="选择文稿工作区",SelectedPath=root,ShowNewFolderButton=true}) {
               if(dlg.ShowDialog(this)==DialogResult.OK){root=dlg.SelectedPath; Persist();val=Workspace();}
@@ -250,14 +276,14 @@ namespace Foldmark {
             val=await ShelfTitles(list==null?Enumerable.Empty<string>():list.OfType<string>());break;
           case "new":val=Blank();break;
           case "open":
-            using(var dlg=new OpenFileDialog {Filter="Markdown 文档|*.md;*.markdown;*.mdown;*.mkd",InitialDirectory=root}){if(dlg.ShowDialog(this)==DialogResult.OK)val=OpenDoc(dlg.FileName);}break;
+            using(var dlg=new OpenFileDialog {Filter=OpenFilter,InitialDirectory=root}){if(dlg.ShowDialog(this)==DialogResult.OK)val=OpenDoc(dlg.FileName);}break;
           case "select":val=OpenDoc(RelativeFile(root,Str(m,"file")));break;
           case "link":val=OpenDoc(RelativeFile(active==null?root:Path.GetDirectoryName(active),Str(m,"file")));break;
           case "drop":
             var dropped=e.AdditionalObjects.OfType<CoreWebView2File>().FirstOrDefault();
             if(dropped!=null)val=OpenDoc(dropped.Path);break;
           case "save":val=SaveDoc(Str(m,"text"),Str(m,"as")=="true");break;
-          case "changed": val=active!=null && (!File.Exists(active)||Hash(File.ReadAllBytes(active))!=revision);break;
+          case "changed": val=active!=null && (!File.Exists(active)||(IsPdf(active)?PdfRevision(active):Hash(File.ReadAllBytes(active)))!=revision);break;
           case "reload":if(active!=null)val=OpenDoc(active);break;
           case "dirtyDialog":
             var result=MessageBox.Show(this,"是否保存对「"+(active==null?"未命名.md":Path.GetFileName(active))+"」的修改？","折页",MessageBoxButtons.YesNoCancel,MessageBoxIcon.Question);

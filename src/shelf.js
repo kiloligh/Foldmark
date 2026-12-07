@@ -2,7 +2,7 @@ import {jacketInks,paintJacket} from './jackets.js';
 
 const examples=['把想法写成笔记.md','语法速查.md','山径观察手记.md','写作指南.md'];
 const key=path=>path.replaceAll('/','\\').toLowerCase();
-const fallback=rel=>rel.split(/[\\/]/).pop().replace(/\.(md|markdown|mdown|mkd)$/i,'');
+const fallback=rel=>rel.split(/[\\/]/).pop().replace(/\.(md|markdown|mdown|mkd|txt|pdf)$/i,'');
 function slotFor(rel){
   const sample=examples.indexOf(rel);
   if(sample>=0)return sample;
@@ -56,7 +56,7 @@ export function createShelf({icon,open,readTitles,local,remember}){
     }
     grid.append(items);more.hidden=found<=limit;
     $('#shelf-total').textContent=(files.length+Number(draft))+' 份文稿';
-    const empty=$('#shelf-empty');empty.hidden=found>0;empty.textContent=term?'没有匹配的文稿。':onlyMarks?'在阅读页点击书签，可在这里找到文稿。':'打开一份 Markdown 或选择文稿文件夹。';
+    const empty=$('#shelf-empty');empty.hidden=found>0;empty.textContent=term?'没有匹配的文稿。':onlyMarks?'在阅读页点击书签，可在这里找到文稿。':'打开 Markdown、TXT、PDF 或选择文稿文件夹。';
   }
   async function index(filesToRead,ticket){
     for(let i=0;i<filesToRead.length;i+=64){

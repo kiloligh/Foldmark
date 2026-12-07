@@ -1,6 +1,6 @@
 # 折页 Foldmark
 
-Windows 本地 Markdown 编辑阅读器。打开书架上的一份笔记，即可阅读、编辑，或并排查看 Markdown 源文与排版。
+Windows 本地文稿阅读器。可以编辑 Markdown 和 TXT，也可以在同一书架打开 PDF，按原版式翻页阅读。
 
 ![折页桌面版的「我的书架」，四份示例文稿以彩色书封排列](docs/images/shelf.png)
 
@@ -24,27 +24,40 @@ Windows 本地 Markdown 编辑阅读器。打开书架上的一份笔记，即�
 
 ![深色分栏打开《语法速查》，左侧为源码，右侧为代码与公式预览](docs/images/split.png)
 
+### 阅读 PDF
+
+PDF 按原始页面排版打开。可以用阅读器工具栏跳页、缩放和搜索有文字层的内容。
+
+![折页桌面版打开双页 PDF，显示页码、缩放工具和排版后的中文正文](docs/images/pdf.png)
+
 ### 离线 HTML 预览
 
-在浏览器中打开 [preview/index.html](preview/index.html) 即可试用书架和阅读台。用「打开文稿」载入自己的 Markdown，或用「打开文件夹」一并读入相对路径图片。分栏编辑后按 Ctrl+S 可导出文稿。[查看浏览器版截图](docs/images/html-preview.png)
+在浏览器中打开 [preview/index.html](preview/index.html) 即可试用书架和阅读台。用「打开文稿」载入 Markdown、TXT 或 PDF。用「打开文件夹」可一并读入 Markdown 引用的图片。Ctrl+S 将编辑后的文本导出为 UTF-8，或导出 PDF 原文件。PDF 内嵌阅读依赖浏览器自带的 PDF 阅读器。[查看浏览器版截图](docs/images/html-preview.png)
 
 ## 使用
 
-从 [GitHub Releases](https://github.com/kiloligh/Foldmark/releases/latest) 下载 Windows x64 压缩包，完整解压后双击 `Foldmark.exe` 启动。也可以把 Markdown 文件拖到窗口或程序图标上。
+从 [GitHub Releases](https://github.com/kiloligh/Foldmark/releases/latest) 下载 Windows x64 压缩包，完整解压后双击 `Foldmark.exe` 启动。也可以把 Markdown、TXT 或 PDF 拖到窗口或程序图标上。
+
+| 文件类型 | 桌面版支持 |
+| --- | --- |
+| Markdown（`.md`、`.markdown`、`.mdown`、`.mkd`） | 阅读、编辑、分栏预览 |
+| 纯文本（`.txt`） | 阅读、编辑、保存。保留缩进、空行和字面符号 |
+| PDF（`.pdf`） | 按原版式只读打开，支持多页文档 |
+
 
 点击书架底部的「打开文件夹」切换工作区，或拖入文件直接阅读。在阅读台按 F8 可进入或退出专注模式。Ctrl+S 保存，Ctrl+Shift+S 另存为，Ctrl+F 查找，Ctrl+H 替换。更多菜单可打印或保存为 PDF。设置内可调整字号、切换浅色或深色。
 
 首次启动时可以点击「跳过动画」或按 Esc 进入工作区。再次启动直接显示书架，从文件管理器打开 Markdown 则直接进入阅读台。有未保存的草稿需要恢复时，会先显示草稿。切换文稿、视图或侧栏时有短过渡，开启系统的「减少动态效果」会关闭这些动画。
 
-支持标题大纲、GFM 表格、任务清单、代码高亮、KaTeX 公式及相对路径图片。同目录 Markdown 链接可直接跳转。工作区列表包含子目录。网络图片需要联网。文稿直接保存在所选目录。本机偏好和崩溃恢复草稿保存在 %LOCALAPPDATA%\Foldmark 中。手动保存保留原文件编码和主要换行方式。单文稿大小上限 16 MB。
+支持标题大纲、GFM 表格、任务清单、代码高亮、KaTeX 公式及相对路径图片。同目录 Markdown 链接可直接跳转。工作区列表包含子目录。网络图片需要联网。文稿直接保存在所选目录。本机偏好和崩溃恢复草稿保存在 %LOCALAPPDATA%\Foldmark 中。手动保存保留原文件编码和主要换行方式。Markdown 和 TXT 的大小上限为 16 MB。
 
 ## MCP
 
 点击顶栏的「MCP 工具」图标可查看当前工作区的 stdio 配置。将其复制到 MCP 客户端后，由客户端独立启动服务，桌面窗口可以关闭。
 
 - `list_documents` 列出或按文件名筛选文稿，支持分页。
-- `read_document` 返回内容与 revision。
-- `write_document` 创建或保存文稿。新建用 revision 为 new，更新请传读取时返回的版本指纹。路径相对于工作区，父目录须已存在。支持 UTF-8 与 UTF-16。
+- `read_document` 返回 Markdown、TXT 的文本与 revision，或将 PDF 原文件作为 `application/pdf` 资源返回。MCP 单文件读取上限为 16 MB。
+- `write_document` 创建或保存 Markdown 和 TXT。新建用 revision 为 new，更新请传读取时返回的版本指纹。路径相对于工作区，父目录须已存在。支持 UTF-8 与 UTF-16。
 
 ## GitHub Releases 更新
 
