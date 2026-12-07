@@ -1,0 +1,68 @@
+name: Build Windows release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag, for example v1.0.0
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    env:
+      RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - name: Validate tag
+        shell: pwsh
+        run: |
+          if ($env:RELEASE_TAG -notmatch '^v\d+\.\d+\.\d+$') { throw 'Expected a stable semantic version tag.' }
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20.19.5
+          cache: npm
+      - name: Verify package version
+        shell: pwsh
+        run: |
+          $version = (Get-Content -Raw package.json | ConvertFrom-Json).version
+          if ("v$version" -ne $env:RELEASE_TAG) { throw 'Tag and package version differ.' }
+      - run: npm ci --no-fund --no-audit
+      - run: npm run build
+      - run: npm run release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: foldmark-windows
+          path: release/Foldmark-win-x64.zip*
+          if-no-files-found: error
+          retention-days: 5
+
+  publish:
+    needs: windows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: foldmark-windows
+          path: release
+      - name: Verify and attach release assets
+        working-directory: release
+        run: |
+          sha256sum --check Foldmark-win-x64.zip.sha256
+          gh release upload "$RELEASE_TAG" Foldmark-win-x64.zip Foldmark-win-x64.zip.sha256 --clobber
