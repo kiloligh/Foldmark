@@ -16,17 +16,17 @@ try{
   execFileSync(path.join(tmp,'art.exe'),[path.join(tmp,'map.png'),path.join(tmp,'app.ico')]);
   const art=path.join('examples','附件','山脊地形.png');
   await fs.mkdir(path.dirname(art),{recursive:true});await fs.copyFile(path.join(tmp,'map.png'),art);
-  for(const sample of ['山径观察手记.md','写作指南.md','语法速查.md',path.join('附件','山脊地形.png')]){
+  for(const sample of ['把想法写成笔记.md','山径观察手记.md','写作指南.md','语法速查.md',path.join('附件','山脊地形.png')]){
     const target=path.join('我的文稿',sample);await fs.mkdir(path.dirname(target),{recursive:true});
     try{await fs.access(target);}catch{await fs.copyFile(path.join('examples',sample),target);}
   }
   compile(['/target:winexe','/platform:x64','/optimize+','/out:Foldmark.exe','/win32icon:'+path.join(tmp,'app.ico'),'/r:System.Drawing.dll','/r:System.Windows.Forms.dll','/r:System.Web.Extensions.dll','/r:runtime/Microsoft.Web.WebView2.Core.dll','/r:runtime/Microsoft.Web.WebView2.WinForms.dll','native/Program.cs']);
 }finally{await fs.rm(tmp,{recursive:true,force:true});}
 await fs.copyFile('native/Foldmark.exe.config','Foldmark.exe.config');
-for(const [file,target] of [['src/index.html','app/index.html'],['src/style.css','app/style.css'],['node_modules/katex/dist/katex.min.css','app/katex.min.css']])await fs.copyFile(file,target);
+for(const [file,target] of [['src/index.html','app/index.html'],['src/style.css','app/style.css'],['src/motion.css','app/motion.css'],['src/shelf.css','app/shelf.css'],['src/intro.js','app/intro.js'],['node_modules/katex/dist/katex.min.css','app/katex.min.css']])await fs.copyFile(file,target);
 await fs.cp('node_modules/katex/dist/fonts','app/fonts',{recursive:true});
 const html=await fs.readFile('src/index.html','utf8');
-const names=new Set([...html.matchAll(/data-i="([^"]+)"/g)].map(m=>m[1]).concat(['circle-dot','file-text','circle-check','copy']));
+const names=new Set([...html.matchAll(/data-i="([^"]+)"/g)].map(m=>m[1]).concat(['circle-dot','file-text','circle-check','copy','arrow-up-right']));
 const icons={};
 for(const name of names){
   const file=await fs.readFile('node_modules/lucide/icons/'+name+'.svg','utf8');

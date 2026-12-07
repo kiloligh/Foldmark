@@ -1,7 +1,22 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><title>折页 Foldmark</title><link rel="stylesheet" href="katex.min.css"><link rel="stylesheet" href="style.css"><script defer src="bundle.js"></script></head>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><title>折页 Foldmark</title><script src="intro.js"></script><link rel="stylesheet" href="katex.min.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="motion.css"><link rel="stylesheet" href="shelf.css"><script defer src="bundle.js"></script></head>
 <body>
-<div class="shell">
+<div id="intro">
+  <div class="intro-brand" aria-hidden="true">
+    <div class="intro-book"><i class="leaf left back"></i><i class="leaf right back"></i><i class="leaf left front"></i><i class="leaf right front"></i></div>
+    <div class="intro-name"><strong>折页</strong><span lang="en">Foldmark</span></div>
+  </div>
+  <button id="skip-intro" type="button">跳过动画<kbd>Esc</kbd></button>
+</div>
+<header class="masthead"><div class="mast-inner"><button class="imprint" id="brand-home" aria-label="折页文库"><span class="stamp" aria-hidden="true"><i></i><i></i><i></i></span><span>折页</span><em lang="en">Foldmark</em></button>
+  <nav class="places" aria-label="工作区导航"><button id="home-tab" aria-current="page">文库</button><button id="desk-tab">阅读台</button></nav>
+  <div class="mast-tools"><button id="global-mcp" class="icon" aria-label="MCP 工具" title="MCP 工具"><i data-i="unplug"></i></button><button class="icon" id="global-prefs" aria-label="阅读设置" title="阅读设置"><i data-i="sliders-horizontal"></i></button><button class="make" id="global-new"><i data-i="plus"></i><span>新建文稿</span></button></div></div></header>
+<section id="home" aria-labelledby="home-title"><div class="home-inner"><header class="shelf-heading"><div class="shelf-name"><h1 id="home-title" tabindex="-1">我的书架</h1><span id="shelf-total"></span></div><label class="shelf-search"><i data-i="search"></i><input type="search" id="shelf-query" aria-label="在书架中搜索" placeholder="搜索书名或文件名"></label></header>
+  <div class="shelf-tools"><div class="shelf-filters"><button id="shelf-all" aria-pressed="true">全部文稿</button><button id="shelf-stars" aria-pressed="false"><i data-i="bookmark"></i>书签</button></div><div class="shelf-switch" aria-label="文库布局"><button id="grid-button" aria-label="封面视图" title="封面视图" aria-pressed="true"><i data-i="layout-grid"></i></button><button id="list-button" aria-label="列表视图" title="列表视图" aria-pressed="false"><i data-i="list"></i></button></div></div>
+  <div id="books" aria-label="文稿"></div><button id="shelf-more" hidden>显示更多文稿</button><p id="shelf-empty" role="status" hidden></p>
+  <section class="import-strip"><div class="import-symbol"><i data-i="file-input"></i></div><div><h2>把文稿放上书架</h2><p>拖入本地 Markdown，或打开含有配图的文件夹。</p></div><div class="import-buttons"><button id="home-folder">打开文件夹</button><button id="home-open"><i data-i="folder-open"></i>打开文稿</button></div></section>
+  </div></section>
+<div class="shell" hidden>
   <aside id="sidebar">
     <div class="brand"><span class="brand-icon" aria-hidden="true"><i></i><i></i></span><strong>折页</strong><span lang="en">Foldmark</span></div>
     <button id="new" class="primary"><i data-i="plus"></i>新建文稿<kbd>Ctrl N</kbd></button>
@@ -9,15 +24,16 @@
     <div class="library-head"><span>工作区</span><button class="icon" id="refresh" title="刷新文件列表" aria-label="刷新文件列表"><i data-i="refresh-cw"></i></button></div>
     <button id="folder" class="workspace"><i data-i="folder"></i><b id="workspace-name">我的文稿</b><i data-i="chevrons-up-down"></i></button>
     <nav id="files" aria-label="工作区文件"></nav>
-    <section class="outline-wrap"><div class="side-title"><i data-i="list-tree"></i>文档大纲</div><nav id="outline" aria-label="文档大纲"></nav></section>
+    <div id="rail-outline"></div>
     <div class="side-base"><button id="mcp"><i data-i="unplug"></i>MCP 工具</button><button id="settings" class="icon" title="设置" aria-label="设置"><i data-i="settings-2"></i></button></div>
   </aside>
   <button id="veil" aria-label="收起侧栏"></button>
   <main>
     <header class="topbar">
-      <button id="toggle-side" class="icon" title="切换侧栏" aria-label="切换侧栏"><i data-i="panel-left"></i></button>
+      <button id="toggle-side" aria-controls="sidebar" class="icon" title="切换侧栏" aria-label="切换侧栏"><i data-i="panel-left"></i></button>
       <div class="crumb"><span id="crumb-folder">我的文稿</span><em>/</em><strong id="crumb-name"></strong></div>
-      <div class="modes" aria-label="视图"><button data-mode="edit" title="编辑（Ctrl+1）"><i data-i="square-pen"></i><span>编辑</span></button><button data-mode="split" title="分栏（Ctrl+2）"><i data-i="columns-2"></i><span>分栏</span></button><button data-mode="read" title="阅读（Ctrl+3）"><i data-i="book-open"></i><span>阅读</span></button></div>
+      <div class="modes" data-selected="read" aria-label="视图"><button data-mode="read" title="阅读（Ctrl+3）"><i data-i="book-open"></i><span>阅读</span></button><button data-mode="split" title="分栏（Ctrl+2）"><i data-i="columns-2"></i><span>分栏</span></button><button data-mode="edit" title="编辑（Ctrl+1）"><i data-i="square-pen"></i><span>编辑</span></button></div>
+      <button id="focus-reader" class="icon" title="专注模式（F8）" aria-label="专注模式" aria-pressed="false"><i data-i="maximize-2"></i></button>
       <button id="save" class="icon" title="保存（Ctrl+S）" aria-label="保存"><i data-i="save"></i></button>
       <button id="more" class="icon" aria-label="更多操作" aria-haspopup="menu" title="更多操作"><i data-i="ellipsis"></i></button>
     </header>
@@ -26,7 +42,7 @@
     <div id="read-find" hidden><label><i data-i="search"></i><input id="find-term" type="search" placeholder="在文稿中查找" aria-label="在文稿中查找"></label><span id="find-count"></span><button id="find-prev" class="icon" aria-label="上一处"><i data-i="chevron-up"></i></button><button id="find-next" class="icon" aria-label="下一处"><i data-i="chevron-down"></i></button><button id="find-close" class="icon" aria-label="关闭查找"><i data-i="x"></i></button></div>
     <div id="panes" data-mode="read">
       <section id="edit-pane" aria-label="Markdown 编辑器"><div class="format"><button data-format="heading" title="标题" aria-label="标题"><i data-i="heading-2"></i></button><button data-format="bold" title="加粗" aria-label="加粗"><i data-i="bold"></i></button><button data-format="italic" title="斜体" aria-label="斜体"><i data-i="italic"></i></button><span></span><button data-format="quote" title="引用" aria-label="引用"><i data-i="quote"></i></button><button data-format="list" title="列表" aria-label="列表"><i data-i="list"></i></button><button data-format="check" title="任务清单" aria-label="任务清单"><i data-i="list-checks"></i></button><button data-format="link" title="链接" aria-label="链接"><i data-i="link"></i></button><button data-format="code" title="代码" aria-label="代码"><i data-i="code-xml"></i></button><span></span><button data-format="undo" title="撤销" aria-label="撤销"><i data-i="undo-2"></i></button><button data-format="redo" title="重做" aria-label="重做"><i data-i="redo-2"></i></button></div><div id="editor"></div></section>
-      <section id="read-pane" aria-label="阅读预览" tabindex="0"><div class="sheet"><div class="paper-meta"><i data-i="file-text"></i><span>Markdown 文稿</span><b></b><span id="reading-time"></span></div><article id="paper"></article></div></section>
+      <section id="read-pane" aria-label="阅读预览" tabindex="0"><div class="reading-layout"><div class="sheet"><button id="mark-document" class="paper-bookmark" aria-label="添加书签" title="添加书签" aria-pressed="false"><i data-i="bookmark"></i></button><header id="heading-bar" class="doc-header"><button id="jacket-home" class="header-book" aria-label="返回书架" title="返回书架"><canvas aria-hidden="true"></canvas></button><div id="heading-text"></div><div class="doc-meta"><i data-i="clock-3"></i><span id="reading-time"></span><span id="paper-count"></span></div></header><article id="paper"></article></div><div id="margin-tools"><div class="mini-title"><i data-i="scan-line"></i>全文缩览</div><div class="mini-wrap"><div id="mini" role="slider" tabindex="0" aria-label="全文阅读位置" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><canvas aria-hidden="true"></canvas><i></i></div></div><section class="outline-wrap"><div class="side-title"><i data-i="list-tree"></i>文档大纲</div><nav id="outline" aria-label="文档大纲"></nav></section></div></div></section>
     </div>
     <footer><span id="save-status"><i data-i="circle-check"></i><span>已保存</span></span><span class="status-gap"></span><span id="stat-count"></span><span id="cursor-stat"></span><div class="spacer"></div><span id="encoding">UTF-8</span><span class="status-gap"></span><span id="progress">0%</span><i data-i="align-left"></i></footer>
   </main>

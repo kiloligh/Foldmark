@@ -135,6 +135,37 @@ namespace Foldmark {
     void AdoptDirectory(string p) {
       if(!p.StartsWith(root.TrimEnd('\\')+"\\",StringComparison.OrdinalIgnoreCase))root=Path.GetDirectoryName(p);
     }
+    static string ReadShelfTitle(string path,Encoding encoding) {
+      using(var stream=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete))
+      using(var reader=new StreamReader(stream,encoding,true,1024)) {
+        var chars=new char[2048];int n=reader.ReadBlock(chars,0,chars.Length);
+        string prefix=new string(chars,0,n);
+        foreach(string line in prefix.Split('\n')) {
+          string first=line.Trim();
+          if(first.Length==0)continue;
+          if(first.StartsWith("# ")||first.StartsWith("#\t"))return System.Text.RegularExpressions.Regex.Replace(first.Substring(2).Trim(),@"\s+#+$","");
+          break;
+        }
+      }
+      return "";
+    }
+    Task<Dictionary<string,string>> ShelfTitles(IEnumerable<string> names) {
+      var paths=new Dictionary<string,string>();
+      foreach(string name in names.Take(64)) {
+        if(!IsMd(name))continue;
+        try{paths[name]=RelativeFile(root,name);}catch(IOException){}
+      }
+      return Task.Run(()=>{
+        var found=new Dictionary<string,string>();
+        foreach(var pair in paths)try {
+          string title;
+          try {title=ReadShelfTitle(pair.Value,new UTF8Encoding(false,true));}
+          catch(DecoderFallbackException){title=ReadShelfTitle(pair.Value,Encoding.GetEncoding(54936));}
+          if(title.Length>0)found[pair.Key]=title;
+        }catch(IOException){}catch(UnauthorizedAccessException){}
+        return found;
+      });
+    }
     void WatchDocument() {
       if(watcher!=null){watcher.Dispose();watcher=null;}
       if(active==null)return;
@@ -201,15 +232,22 @@ namespace Foldmark {
             bool reopenBlank=initial==null && prefs.ContainsKey("last") && String.IsNullOrEmpty(last);
             if(reopenBlank)last=null;
             else if(!File.Exists(last)||!IsMd(last))last=Directory.EnumerateFiles(root).Where(IsMd).OrderBy(p=>Path.GetFileName(p)=="山径观察手记.md"?0:1).FirstOrDefault();
-            var doc=last==null?Blank():OpenDoc(last); ready=true;
+            object doc;string openError="";
+            try {doc=last==null?Blank():OpenDoc(last);}
+            catch(IOException ex){openError=ex.Message;doc=Blank();}
+            catch(UnauthorizedAccessException ex){openError=ex.Message;doc=Blank();}
+            ready=true;
             string errorLog=Path.Combine(data,"update-error.txt"),updateError="";
             if(File.Exists(errorLog)){updateError=File.ReadAllText(errorLog);File.Delete(errorLog);}
-            val=new {workspace=Workspace(),doc=doc,repo=Str(prefs,"repo"),version="1.0.0",home=home,updateError=updateError};break;
+            val=new {workspace=Workspace(),doc=doc,openRequested=openError==""&&!String.IsNullOrEmpty(initial)&&File.Exists(initial)&&IsMd(initial),openError=openError,repo=Str(prefs,"repo"),version="1.2.0",home=home,updateError=updateError};break;
           case "folder":
             using(var dlg=new FolderBrowserDialog {Description="选择文稿工作区",SelectedPath=root,ShowNewFolderButton=true}) {
               if(dlg.ShowDialog(this)==DialogResult.OK){root=dlg.SelectedPath; Persist();val=Workspace();}
             } break;
           case "workspace": val=Workspace();break;
+          case "shelfTitles":
+            object names;var list=m.TryGetValue("files",out names)?names as IEnumerable:null;
+            val=await ShelfTitles(list==null?Enumerable.Empty<string>():list.OfType<string>());break;
           case "new":val=Blank();break;
           case "open":
             using(var dlg=new OpenFileDialog {Filter="Markdown 文档|*.md;*.markdown;*.mdown;*.mkd",InitialDirectory=root}){if(dlg.ShowDialog(this)==DialogResult.OK)val=OpenDoc(dlg.FileName);}break;

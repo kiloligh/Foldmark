@@ -9,7 +9,7 @@ async function add(name){
   if((await fs.stat(name)).isDirectory()){for(const child of await fs.readdir(name))await add(name+'/'+child);}
   else files[name.replace(/^examples\//,'我的文稿/')]=new Uint8Array(await fs.readFile(name));
 }
-for(const name of ['Foldmark.exe','Foldmark.exe.config','LICENSE','app','runtime','examples'])await add(name);
+for(const name of ['Foldmark.exe','Foldmark.exe.config','LICENSE','README.md','docs/images','preview/index.html','app','runtime','examples'])await add(name);
 const bytes=zipSync(files,{level:5}),name='Foldmark-win-x64.zip';
 await fs.mkdir('release',{recursive:true});
 await fs.writeFile('release/'+name,bytes);

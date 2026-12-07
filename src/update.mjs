@@ -6,7 +6,7 @@ import { spawn } from 'node:child_process';
 import { unzipSync } from 'fflate';
 import semver from 'semver';
 
-const home=process.cwd(), version='1.0.0', assetName='Foldmark-win-x64.zip';
+const home=process.cwd(), version='1.2.0', assetName='Foldmark-win-x64.zip';
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function request(url,timeout=25000) {
   const response=await fetch(url,{headers:{'User-Agent':'Foldmark/'+version,'Accept':'application/vnd.github+json'},signal:AbortSignal.timeout(timeout)});

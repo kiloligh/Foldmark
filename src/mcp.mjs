@@ -12,7 +12,7 @@ if (!(await fs.stat(root)).isDirectory()) throw new Error('工作区必须是目
 const isMarkdown = name => /\.(md|markdown|mdown|mkd)$/i.test(name);
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const result = value => ({ content: [{ type: 'text', text: JSON.stringify(value, null, 2) }] });
-const server = new McpServer({ name: 'foldmark', version: '1.0.0' });
+const server = new McpServer({ name: 'foldmark', version: '1.2.0' });
 const relSchema = z.string().min(1).describe('相对于工作区的 Markdown 文件路径');
 
 async function resolveFile(rel) {

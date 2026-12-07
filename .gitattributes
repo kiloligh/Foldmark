@@ -1,0 +1,2 @@
+# The offline preview embeds third-party bundles, fonts and their license notices.
+preview/index.html -text -diff linguist-generated=true
