@@ -1,28 +1,36 @@
 # 折页 Foldmark
 
-折页是一款 Windows 本地 Markdown 编辑阅读器，支持编辑、实时分栏和专注阅读。下载 Windows x64 压缩包，完整解压到一个目录，双击 `Foldmark.exe` 启动。也可以把 Markdown 文件拖到窗口或程序图标上。[下载最新版本](https://github.com/kiloligh/Foldmark/releases/latest)
+Windows 本地 Markdown 编辑阅读器。打开书架上的一份笔记，即可阅读、编辑，或并排查看 Markdown 源文与排版。
 
-## 界面预览
+![折页桌面版的「我的书架」，四份示例文稿以彩色书封排列](docs/images/shelf.png)
 
-**我的书架。** 桌面版 1.2 启动后显示当前工作区的文稿。可以点击书封、按文件名或标题搜索、切换列表，也可以只看加过书签的文稿。
+## 桌面实机截图
 
-![Windows 桌面应用的书架，显示四份示例文稿](docs/images/shelf.png)
+### 阅读普通笔记
 
-**阅读台。** 打开普通 Markdown 即可阅读。宽屏右侧提供可拖动的全文缩览和章节目录，书页右上角可以添加书签。
+打开《把想法写成笔记》后，正文按标题和段落排版。点击右侧目录可跳到对应章节，也可以拖动全文缩览快速定位。
 
-![Windows 桌面应用打开普通笔记后的排版与目录](docs/images/reading.png)
+![折页阅读台打开《把想法写成笔记》，右侧显示全文缩览与章节目录](docs/images/reading.png)
 
-**深色分栏。** 左侧编辑 Markdown，右侧同步显示代码、公式和表格。
+### 边写边看图文
 
-![Windows 上的折页分栏视图，左侧是 Markdown 源码，右侧是代码与公式的排版](docs/images/split.png)
+《山径观察手记》用一行 Markdown 引用附件目录里的地图。左侧能看到图片路径，右侧就是这张图在正文里的样子。
+
+![浅色分栏中的山径手记，左侧为 Markdown 图片语法，右侧为渲染出的步道地图和图注](docs/images/illustrated-note.png)
+
+### 深色模式下的代码与公式
+
+《语法速查》在深色分栏中展示代码高亮和数学公式，方便对照原文与排版结果。
+
+![深色分栏打开《语法速查》，左侧为源码，右侧为代码与公式预览](docs/images/split.png)
 
 ### 离线 HTML 预览
 
-在浏览器中打开 [preview/index.html](preview/index.html) 即可进入「我的书架」。点击封面进入阅读台，或用「打开文稿」载入自己的 Markdown。文库可按书名或文件名搜索，也可切到列表或只看书签。用「打开文件夹」可一并读入相对路径图片。阅读台支持分栏编辑，按 Ctrl+S 可导出修改后的文稿。
-
-![浏览器中的折页书架，四份公开示例文稿按彩色书封排列，底部可导入 Markdown 文件或文件夹](docs/images/html-preview.png)
+在浏览器中打开 [preview/index.html](preview/index.html) 即可试用书架和阅读台。用「打开文稿」载入自己的 Markdown，或用「打开文件夹」一并读入相对路径图片。分栏编辑后按 Ctrl+S 可导出文稿。[查看浏览器版截图](docs/images/html-preview.png)
 
 ## 使用
+
+从 [GitHub Releases](https://github.com/kiloligh/Foldmark/releases/latest) 下载 Windows x64 压缩包，完整解压后双击 `Foldmark.exe` 启动。也可以把 Markdown 文件拖到窗口或程序图标上。
 
 点击书架底部的「打开文件夹」切换工作区，或拖入文件直接阅读。在阅读台按 F8 可进入或退出专注模式。Ctrl+S 保存，Ctrl+Shift+S 另存为，Ctrl+F 查找，Ctrl+H 替换。更多菜单可打印或保存为 PDF。设置内可调整字号、切换浅色或深色。
 
