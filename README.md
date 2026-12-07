@@ -20,7 +20,7 @@
 
 在「设置 → GitHub 更新」点击「检查更新」，默认使用 `kiloligh/Foldmark`。程序按语义版本号比较最新正式 Release。发现新版本后可查看发布说明、下载更新包并重启安装。更新器替换程序、界面和运行时，保留用户文稿。自建版本可以在设置中指定自己的发布仓库。
 
-发布者先更新版本号（package.json、native/Program.cs、src/mcp.mjs、src/update.mjs），构建项目，再运行 `node scripts/release.mjs`。将生成的 `Foldmark-win-x64.zip` 及同名 `.sha256` 上传到形如 `v1.1.0` 的 GitHub Release。校验优先使用 GitHub 资产的 SHA-256 digest，也支持随包发布的校验文件。
+发布新版本时，同步更新 package.json、package-lock.json、native/Program.cs、src/mcp.mjs 和 src/update.mjs 中的版本号，在 GitHub 发布对应标签的正式 Release，例如 `v1.1.0`。GitHub Actions 会在 Windows 上从该标签构建，并上传 `Foldmark-win-x64.zip` 和 `.sha256` 文件。需要重新构建同一版本时，可在 Actions 中手动运行 **Build Windows release** 并填写已有标签。
 
 ## 开发与构建
 
