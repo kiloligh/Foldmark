@@ -1,2 +1,39 @@
-# Foldmark
-折页 Foldmark · Windows 本地 Markdown 编辑阅读器，支持实时预览、MCP 和 GitHub Releases 更新。
+# 折页 Foldmark
+
+折页是一款 Windows 本地 Markdown 编辑阅读器，支持编辑、实时分栏和专注阅读。下载 Windows x64 压缩包，完整解压到一个目录，双击 `Foldmark.exe` 启动。也可以把 Markdown 文件拖到窗口或程序图标上。[下载最新版本](https://github.com/kiloligh/Foldmark/releases/latest)
+
+## 使用
+
+左侧选择工作区、新建文稿或打开文件。右上角可在编辑、实时分栏和阅读间切换。Ctrl+S 保存，Ctrl+Shift+S 另存为，Ctrl+F 查找，Ctrl+H 替换。更多菜单可打印或保存为 PDF。设置内可调整字号、切换浅色或深色。
+
+支持标题大纲、GFM 表格、任务清单、代码高亮、KaTeX 公式及相对路径图片。同目录 Markdown 链接可直接跳转。工作区列表包含子目录。网络图片需要联网。文稿直接保存在所选目录。本机偏好和崩溃恢复草稿保存在 %LOCALAPPDATA%\Foldmark 中。手动保存保留原文件编码和主要换行方式。单文稿大小上限 16 MB。
+
+## MCP
+
+左下角「MCP 工具」提供当前工作区的 stdio 配置。将其复制到 MCP 客户端后，由客户端独立启动服务，桌面窗口可以关闭。
+
+- `list_documents` 列出或按文件名筛选文稿，支持分页。
+- `read_document` 返回内容与 revision。
+- `write_document` 创建或保存文稿。新建用 revision 为 new，更新请传读取时返回的版本指纹。路径相对于工作区，父目录须已存在。支持 UTF-8 与 UTF-16。
+
+## GitHub Releases 更新
+
+在「设置 → GitHub 更新」点击「检查更新」，默认使用 `kiloligh/Foldmark`。程序按语义版本号比较最新正式 Release。发现新版本后可查看发布说明、下载更新包并重启安装。更新器替换程序、界面和运行时，保留用户文稿。自建版本可以在设置中指定自己的发布仓库。
+
+发布者先更新版本号（package.json、native/Program.cs、src/mcp.mjs、src/update.mjs），构建项目，再运行 `node scripts/release.mjs`。将生成的 `Foldmark-win-x64.zip` 及同名 `.sha256` 上传到形如 `v1.1.0` 的 GitHub Release。校验优先使用 GitHub 资产的 SHA-256 digest，也支持随包发布的校验文件。
+
+## 开发与构建
+
+需要 Windows x64、x64 版 Node.js 20.19+、.NET Framework 4.7.2+ 和 WebView2 Runtime。在项目目录运行以下命令。
+
+```powershell
+npm ci
+npm run build
+npm run release
+```
+
+首次构建从 NuGet 获取固定版本的 WebView2 SDK，并将构建机的 Node.js 运行时复制进程序。构建出的桌面应用和 MCP 均可离线运行。发布包在 `release/`。打包时随附的示例来自 `examples/`，用户工作区保存在独立的「我的文稿」目录。
+
+## 许可证
+
+折页原创代码和示例采用 [MIT 许可证](LICENSE)。Node.js、Microsoft WebView2 和其他第三方组件按各自许可分发，说明随发布包附在 `runtime/`。

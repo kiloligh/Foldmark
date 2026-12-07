@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><title>折页 Foldmark</title><link rel="stylesheet" href="katex.min.css"><link rel="stylesheet" href="style.css"><script defer src="bundle.js"></script></head>
+<body>
+<div class="shell">
+  <aside id="sidebar">
+    <div class="brand"><span class="brand-icon" aria-hidden="true"><i></i><i></i></span><strong>折页</strong><span lang="en">Foldmark</span></div>
+    <button id="new" class="primary"><i data-i="plus"></i>新建文稿<kbd>Ctrl N</kbd></button>
+    <button id="open" class="open-file"><i data-i="folder-open"></i>打开文件<kbd>Ctrl O</kbd></button>
+    <div class="library-head"><span>工作区</span><button class="icon" id="refresh" title="刷新文件列表" aria-label="刷新文件列表"><i data-i="refresh-cw"></i></button></div>
+    <button id="folder" class="workspace"><i data-i="folder"></i><b id="workspace-name">我的文稿</b><i data-i="chevrons-up-down"></i></button>
+    <nav id="files" aria-label="工作区文件"></nav>
+    <section class="outline-wrap"><div class="side-title"><i data-i="list-tree"></i>文档大纲</div><nav id="outline" aria-label="文档大纲"></nav></section>
+    <div class="side-base"><button id="mcp"><i data-i="unplug"></i>MCP 工具</button><button id="settings" class="icon" title="设置" aria-label="设置"><i data-i="settings-2"></i></button></div>
+  </aside>
+  <button id="veil" aria-label="收起侧栏"></button>
+  <main>
+    <header class="topbar">
+      <button id="toggle-side" class="icon" title="切换侧栏" aria-label="切换侧栏"><i data-i="panel-left"></i></button>
+      <div class="crumb"><span id="crumb-folder">我的文稿</span><em>/</em><strong id="crumb-name"></strong></div>
+      <div class="modes" aria-label="视图"><button data-mode="edit" title="编辑（Ctrl+1）"><i data-i="square-pen"></i><span>编辑</span></button><button data-mode="split" title="分栏（Ctrl+2）"><i data-i="columns-2"></i><span>分栏</span></button><button data-mode="read" title="阅读（Ctrl+3）"><i data-i="book-open"></i><span>阅读</span></button></div>
+      <button id="save" class="icon" title="保存（Ctrl+S）" aria-label="保存"><i data-i="save"></i></button>
+      <button id="more" class="icon" aria-label="更多操作" aria-haspopup="menu" title="更多操作"><i data-i="ellipsis"></i></button>
+    </header>
+    <div id="menu" class="menu" role="menu" hidden><button data-cmd="find"><i data-i="search"></i>查找<kbd>Ctrl F</kbd></button><button data-cmd="replace"><i data-i="replace"></i>替换<kbd>Ctrl H</kbd></button><button data-cmd="saveAs"><i data-i="file-pen-line"></i>另存为</button><button data-cmd="print"><i data-i="printer"></i>打印 / PDF</button><button data-cmd="settings"><i data-i="settings-2"></i>阅读设置</button></div>
+    <div id="external-bar" class="notice" hidden><span>磁盘上的文稿已更改。</span><button id="reload">重新载入</button><button id="keep">继续当前编辑</button></div>
+    <div id="read-find" hidden><label><i data-i="search"></i><input id="find-term" type="search" placeholder="在文稿中查找" aria-label="在文稿中查找"></label><span id="find-count"></span><button id="find-prev" class="icon" aria-label="上一处"><i data-i="chevron-up"></i></button><button id="find-next" class="icon" aria-label="下一处"><i data-i="chevron-down"></i></button><button id="find-close" class="icon" aria-label="关闭查找"><i data-i="x"></i></button></div>
+    <div id="panes" data-mode="read">
+      <section id="edit-pane" aria-label="Markdown 编辑器"><div class="format"><button data-format="heading" title="标题" aria-label="标题"><i data-i="heading-2"></i></button><button data-format="bold" title="加粗" aria-label="加粗"><i data-i="bold"></i></button><button data-format="italic" title="斜体" aria-label="斜体"><i data-i="italic"></i></button><span></span><button data-format="quote" title="引用" aria-label="引用"><i data-i="quote"></i></button><button data-format="list" title="列表" aria-label="列表"><i data-i="list"></i></button><button data-format="check" title="任务清单" aria-label="任务清单"><i data-i="list-checks"></i></button><button data-format="link" title="链接" aria-label="链接"><i data-i="link"></i></button><button data-format="code" title="代码" aria-label="代码"><i data-i="code-xml"></i></button><span></span><button data-format="undo" title="撤销" aria-label="撤销"><i data-i="undo-2"></i></button><button data-format="redo" title="重做" aria-label="重做"><i data-i="redo-2"></i></button></div><div id="editor"></div></section>
+      <section id="read-pane" aria-label="阅读预览" tabindex="0"><div class="sheet"><div class="paper-meta"><i data-i="file-text"></i><span>Markdown 文稿</span><b></b><span id="reading-time"></span></div><article id="paper"></article></div></section>
+    </div>
+    <footer><span id="save-status"><i data-i="circle-check"></i><span>已保存</span></span><span class="status-gap"></span><span id="stat-count"></span><span id="cursor-stat"></span><div class="spacer"></div><span id="encoding">UTF-8</span><span class="status-gap"></span><span id="progress">0%</span><i data-i="align-left"></i></footer>
+  </main>
+</div>
+<dialog id="preferences"><div class="dialog-title"><h2 id="modal-title">设置</h2><button id="dismiss" class="icon" aria-label="关闭"><i data-i="x"></i></button></div><div id="settings-body"><div class="pref-row"><div><h3>外观</h3><p>界面与文稿的配色</p></div><select id="theme" aria-label="外观"><option value="light">浅色</option><option value="dark">深色</option><option value="system">跟随系统</option></select></div><div class="pref-row"><div><h3>阅读字号</h3><p>调整正文的显示大小</p></div><select id="font-size" aria-label="阅读字号"><option value="15">小</option><option value="17">标准</option><option value="19">大</option><option value="21">特大</option></select></div><section class="pref-section"><h3><i data-i="github"></i>GitHub 更新</h3><p>当前版本 <span id="version"></span>。填写发布折页版本的公开仓库。</p><form id="updates"><label for="repo">仓库地址</label><input id="repo" placeholder="owner/repository 或 GitHub 仓库网址"><div class="dialog-actions"><button class="secondary" type="button" id="save-repo">保存地址</button><button class="accent" id="check-update">检查更新</button></div></form><p id="update-result" role="status"></p><div id="update-actions"></div></section></div><div id="mcp-body" hidden><p>将以下配置添加到支持 stdio 的 MCP 客户端。工具可以列出、读取和写入当前工作区的 Markdown 文稿。</p><label for="mcp-config">当前工作区配置</label><textarea readonly id="mcp-config" spellcheck="false"></textarea><button id="copy-config" class="accent"><i data-i="copy"></i>复制配置</button></div></dialog>
+<div id="toast" role="status" hidden></div><div id="drag" hidden><i data-i="file-input"></i>松开以打开 Markdown 文稿</div>
+</body></html>

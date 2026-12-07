@@ -1,0 +1,10 @@
+node_modules/
+/app/
+/runtime/
+/Foldmark.exe
+/Foldmark.exe.config
+/examples/附件/山脊地形.png
+release/
+我的文稿/
+*.foldmark.lock
+.foldmark-*.tmp
